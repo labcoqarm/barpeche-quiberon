@@ -2,6 +2,8 @@
 
 Où et à quelle heure pêcher le bar depuis les rochers de la presqu'île de Quiberon, du 21 juin au 21 septembre ? L'atlas donne, pour chaque zone de côte rocheuse et chaque heure de la saison, un indice de 0 à 100 et la probabilité que la zone fasse partie des meilleures. Les résultats se consultent dans une application R Shiny.
 
+**[Ouvrir l'atlas en ligne](https://labcoqarm.github.io/barpeche-quiberon/)**
+
 Projet personnel, 2026. L'atlas se recalcule chaque année pour la saison suivante (2027 actuellement).
 
 ![Indice moyen par zone](figures/indice_moyen.png)
@@ -21,7 +23,7 @@ install.packages(c("shiny", "leaflet", "sf", "jsonlite"))
 shiny::runApp()
 ```
 
-Les résultats sont déjà dans `data/processed/v2/` : pas besoin de relancer la chaîne pour consulter l'atlas. Une version en page HTML autonome est aussi produite (`data/output/atlas/atlas_2027.html`).
+Les résultats sont déjà dans `data/processed/v2/` : pas besoin de relancer la chaîne pour consulter l'atlas. Une version en page HTML autonome est aussi produite (`data/output/atlas/atlas_2027.html`) : c'est elle qui est en ligne, copiée dans `docs/index.html` à chaque calcul de l'atlas.
 
 ## Données
 

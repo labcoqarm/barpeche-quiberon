@@ -68,6 +68,10 @@ def run(demo=False, gpkg=False):
     out = C.ATLAS_DIR / ("atlas_demo.html" if demo else f"atlas_{C.YEAR}.html")
     out.write_text(html, encoding="utf-8")
     print(f"  Page : {out}  ({out.stat().st_size/1e6:.1f} Mo, {Z} zones, {H} heures)")
+    if not demo:
+        # copie publiée par GitHub Pages (dossier docs/)
+        (C.ROOT / "docs").mkdir(exist_ok=True)
+        (C.ROOT / "docs" / "index.html").write_text(html, encoding="utf-8")
 
     # Table longue pour SIG et tableur
     t = [h["t"] for h in hours["hours"]]
