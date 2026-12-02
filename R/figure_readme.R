@@ -35,6 +35,6 @@ ggplot() +
   geom_sf(data = zones, aes(fill = indice), colour = "white", linewidth = 0.1) +
   scale_fill_distiller(palette = "YlGnBu", direction = 1, name = "Indice\nmoyen") +
   echelle_nord(emprise, 2) +
-  labs(title = "Pêche au bar du bord à Quiberon", subtitle = paste0("Indice moyen de chaque zone, toutes heures du 21 juin au 21 septembre ", A$meta$year), caption = "Météo rejouée de 2000 à la dernière saison terminée (ERA5, Copernicus Marine). Côte : OpenStreetMap.") +
+  labs(title = "Pêche au bar à Quiberon", subtitle = paste0("Indice moyen de chaque zone, toutes heures du 21 juin au 21 septembre ", A$meta$year), caption = "Météo rejouée de 2000 à la dernière saison terminée (ERA5, Copernicus Marine). Côte : OpenStreetMap.") +
   theme_void(base_family = "sans")
 ggsave("figures/indice_moyen.png", width = 7, height = 8, dpi = 200, bg = "white")

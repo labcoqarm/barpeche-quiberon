@@ -1,4 +1,4 @@
-# BarPêche : atlas horaire de la pêche au bar du bord à Quiberon
+# BarPêche : atlas horaire de la pêche au bar à Quiberon
 
 Où et à quelle heure pêcher le bar depuis les rochers de la presqu'île de Quiberon, du 21 juin au 21 septembre ? L'atlas donne, pour chaque zone de côte rocheuse et chaque heure de la saison, un indice de 0 à 100 et la probabilité que la zone fasse partie des meilleures. Les résultats se consultent dans une application R Shiny.
 
