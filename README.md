@@ -40,11 +40,11 @@ Les fichiers bruts (environ 100 Mo) ne sont pas dans le dépôt : la chaîne les
 
 ## Méthode
 
-1. **Zones.** La bande de mer de 120 m au pied de la côte rocheuse est découpée en zones. Pour chacune, un rayon part tous les 5° et mesure la distance d'eau libre jusqu'à la première côte : c'est ce qui dit si la zone est exposée à un vent ou à une houle venant de cette direction.
-2. **Marée et courants.** Une analyse harmonique (utide) décompose 12 mois de niveau de la mer et de courants du modèle IBI en ondes de marée, puis les recompose aux dates de la saison cible. La marée est astronomique, donc prévisible à l'avance.
-3. **Météo rejouée.** Le vent, la houle et la température de l'eau de la saison cible ne sont pas connus. Pour chaque heure, l'atlas rejoue donc la météo observée à la même heure, à 3 jours près, pour toutes les années depuis 2000, soit environ 190 tirages par heure.
-4. **Score.** Quatre facteurs entre 0 et 1 : agitation (ressac ou clapot porté vers la zone) 30 %, courant de marée 25 %, lumière (aube et crépuscule au plus haut, plein jour faible) 30 %, température de l'eau 15 %. Ils sont combinés par une moyenne géométrique pondérée : un facteur franchement mauvais tire le score vers le bas, les autres ne peuvent pas le compenser entièrement.
-5. **Résultats.** L'indice est le score moyen sur les tirages. Les chances sont la part des tirages où la zone se classe dans le meilleur cinquième.
+1. Zones. La bande de mer de 120 m au pied de la côte rocheuse est découpée en zones. Pour chacune, un rayon part tous les 5° et mesure la distance d'eau libre jusqu'à la première côte : c'est ce qui dit si la zone est exposée à un vent ou à une houle venant de cette direction.
+2. Marée et courants. Une analyse harmonique (utide) décompose 12 mois de niveau de la mer et de courants du modèle IBI en ondes de marée, puis les recompose aux dates de la saison cible. La marée est astronomique, donc prévisible à l'avance.
+3. Météo rejouée. Le vent, la houle et la température de l'eau de la saison cible ne sont pas connus. Pour chaque heure, l'atlas rejoue donc la météo observée à la même heure, à 3 jours près, pour toutes les années depuis 2000, soit environ 190 tirages par heure.
+4. Score. Quatre facteurs entre 0 et 1 : agitation (ressac ou clapot porté vers la zone) 30 %, courant de marée 25 %, lumière (aube et crépuscule au plus haut, plein jour faible) 30 %, température de l'eau 15 %. Ils sont combinés par une moyenne géométrique pondérée : un facteur franchement mauvais tire le score vers le bas, les autres ne peuvent pas le compenser entièrement.
+5. Résultats. L'indice est le score moyen sur les tirages. Les chances sont la part des tirages où la zone se classe dans le meilleur cinquième.
 
 ## Limites
 
