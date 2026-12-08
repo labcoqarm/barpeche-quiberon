@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent # scripts dans chaine/, données dans data/ à côté
 
-# ── Dossiers ────────────────────────────────────────────────────────────────
+# Dossiers
 DATA_RAW = ROOT / "data" / "raw"
 DATA_PROC = ROOT / "data" / "processed"
 V2 = DATA_PROC / "v2" # tous les produits v2
@@ -25,7 +25,7 @@ COAST_SRC = DATA_PROC / "osm_cote.geojson"
 for _p in (DATA_PROC, V2, ERA5_DIR, SST_DIR, IBI_WAVE_DIR, IBI_PHY_DIR, ATLAS_DIR):
     _p.mkdir(parents=True, exist_ok=True)
 
-# ── Fenêtre cible ───────────────────────────────────────────────────────────
+# Fenêtre cible
 DEBUT, FIN = (6, 21), (9, 21) # mois, jour
 POOL_DAYS = 3 # météo historique prise à ±3 jours autour de chaque date
 HIST_FIRST = 2000
@@ -50,7 +50,7 @@ def periode_historique(year):
     marge = timedelta(days=POOL_DAYS + 1)
     return date(year, *DEBUT) - marge, date(year, *FIN) + marge
 
-# ── Emprises ────────────────────────────────────────────────────────────────
+# Emprises
 BBOX = dict(xmin=-3.30, ymin=47.28, xmax=-2.90, ymax=47.58) # emprise du vent ERA5
 WAVE_BBOX = dict(xmin=-3.35, ymin=47.30, xmax=-2.90, ymax=47.60) # houle IBI
 PHY_BBOX = dict(xmin=-3.28, ymin=47.38, xmax=-2.95, ymax=47.60) # marée et courants IBI
@@ -60,7 +60,7 @@ COAST_BBOX = dict(xmin=-3.45, ymin=47.20, xmax=-2.80, ymax=47.65) # côte prise 
 CRS_WGS84 = "EPSG:4326"
 CRS_METRIC = "EPSG:2154"
 
-# ── Jeux de données Copernicus ──────────────────────────────────────────────
+# Jeux de données Copernicus
 # Essayés dans l'ordre : réanalyse, puis réanalyse intérimaire, puis analyse temps réel pour les années récentes que la réanalyse ne couvre pas encore.
 IBI_WAVE_DATASETS = ["cmems_mod_ibi_wav_my_0.027deg_PT1H-i", "cmems_mod_ibi_wav_myint_0.027deg_PT1H-i", "cmems_mod_ibi_wav_anfc_0.027deg_PT1H-i"]
 IBI_WAVE_VARS = [["VHM0", "VMDR", "VTPK"], ["VHM0", "VMDR"]]
@@ -70,7 +70,7 @@ IBI_PHY_1H = "cmems_mod_ibi_phy_anfc_0.027deg-2D_PT1H-m"
 PHY_DAYS = 369 # longueur de la série servant à l'analyse harmonique
 PHY_MAX_AGE = 300 # jours : au-delà, la série marée et courants est retéléchargée
 
-# ── Zones ───────────────────────────────────────────────────────────────────
+# Zones
 COMMUNE = ("Quiberon", "56") # nom, département
 COMMUNE_BUFFER_M = 500 # les zones vont jusqu'à 500 m au-delà de la limite communale
 BANDE_M = 120 # largeur de mer à portée de lancer depuis la côte rocheuse
@@ -81,7 +81,7 @@ SPLIT_AREA_M2 = 150_000 # une zone plus grande est redécoupée
 SPLIT_GRID_M = 400
 MIN_AREA_M2 = 2_500
 
-# ── Score ───────────────────────────────────────────────────────────────────
+# Score
 # Moyenne géométrique pondérée de quatre facteurs entre 0 et 1 : un facteur franchement mauvais tire le score vers le bas, aucun ne peut être compensé entièrement par les autres. Les poids sont un choix de lecture (article peche.com + littérature), pas un calage sur des prises.
 WEIGHTS = dict(agitation=0.30, courant=0.25, lumiere=0.30, eau=0.15)
 FLOOR = 0.08 # plancher de chaque facteur avant la moyenne géométrique

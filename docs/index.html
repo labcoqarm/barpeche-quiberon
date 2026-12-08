@@ -30,7 +30,7 @@ button:focus-visible,[tabindex]:focus-visible,canvas:focus-visible{outline:3px s
 .brand span,.brand button{white-space:nowrap}
 .brand strong{color:var(--ink);font-weight:600}
 .linkbtn{background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;text-underline-offset:3px;font-size:13px}
-.demo{margin:10px 0 0;padding:8px 10px;background:var(--mark-soft);border-left:4px solid var(--mark);font-size:13px}
+.demo{margin:10px 0 0;padding:8px 10px;background:var(--mark-soft);border:1px solid var(--mark);font-size:13px}
 .when{margin:16px 0 6px}
 .when .day{font-family:var(--display);font-weight:500;font-size:22px;line-height:1.1}
 .when .hour{font-family:var(--display);font-weight:700;font-size:76px;line-height:.95;letter-spacing:-.02em}
@@ -93,7 +93,7 @@ h2{font-family:var(--display);font-weight:700;font-size:17px;margin:22px 0 8px}
 .leaflet-container{font-family:var(--text)}
 .tuiles-grises{filter:saturate(.3) contrast(.85) brightness(1.06)}
 /* Encarts posés sur la carte, à la manière des tableaux de Windguru et des atlas de courants du Shom : l'essentiel de l'heure sans quitter la carte */
-.mapcard{background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:13px;line-height:1.35;box-shadow:0 1px 4px rgba(20,40,59,.12)}
+.mapcard{background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:13px;line-height:1.35}
 .mapcard .t{font-weight:600;font-size:14px}
 .mapcard .row{display:flex;align-items:center;gap:8px;margin-top:5px}
 .mapcard .row small{color:var(--ink-soft);display:block;font-size:12px}
@@ -128,17 +128,17 @@ dialog .close{float:right;border:1px solid var(--line);background:var(--paper);b
   <aside class="panel">
     <div class="brand"><span><strong>Pêche au bar à Quiberon</strong>, 2027</span>
       <button class="linkbtn" id="helpBtn">Lire la carte</button></div>
-    <div class="demo" id="demo" hidden>Démonstration : géométrie et données fictives. Les vrais résultats sortent de <code>v2_run.py</code>.</div>
+    <div class="demo" id="demo" hidden>Démonstration : géométrie et données fictives. Les résultats calculés sortent de <code>v2_run.py</code>.</div>
 
     <div class="when" aria-live="polite">
       <div class="day" id="day"></div>
       <div class="hour" id="hour"></div>
     </div>
     <div class="nav">
-      <button id="dPrev" aria-label="Jour précédent">‹ jour</button>
-      <button id="hPrev" aria-label="Heure précédente">‹ heure</button>
-      <button id="hNext" aria-label="Heure suivante">heure ›</button>
-      <button id="dNext" aria-label="Jour suivant">jour ›</button>
+      <button id="dPrev" aria-label="Jour précédent">− 1 jour</button>
+      <button id="hPrev" aria-label="Heure précédente">− 1 h</button>
+      <button id="hNext" aria-label="Heure suivante">+ 1 h</button>
+      <button id="dNext" aria-label="Jour suivant">+ 1 jour</button>
       <button id="play" class="play">Lecture</button>
     </div>
     <p class="keys">Clavier : flèches gauche et droite pour l'heure, haut et bas pour le jour, espace pour la lecture.</p>
@@ -185,17 +185,9 @@ dialog .close{float:right;border:1px solid var(--line);background:var(--paper);b
   <p>La marée, les courants de marée et la lumière sont prévisibles un an à l'avance. Ils sont calculés pour chaque heure de la fenêtre.</p>
   <h3>Ce qui est tiré du passé</h3>
   <p>Le vent, la houle et la température de l'eau ne se prévoient pas à cette échéance. Pour chaque heure, la carte rejoue la météo observée à la même heure, à trois jours près, sur <span id="hYears"></span> : environ <span id="hN"></span> tirages par heure.</p>
-  <ul>
-    <li><strong>Indice</strong> : note moyenne de la zone sur ces tirages, de 0 à 100.</li>
-    <li><strong>Chances</strong> : part des tirages où la zone finit dans le meilleur cinquième de toutes les zones et heures.</li>
-  </ul>
+  <p>L'indice est la note moyenne de la zone sur ces tirages, de 0 à 100. Les chances donnent la part des tirages où la zone finit dans le meilleur cinquième de toutes les zones et heures.</p>
   <h3>Les quatre facteurs</h3>
-  <ul>
-    <li><strong>Agitation</strong> : ressac de houle ou clapot d'un vent qui porte vers la zone. Trop de mer fait chuter la note.</li>
-    <li><strong>Courant</strong> : vitesse du courant de marée près de la zone.</li>
-    <li><strong>Lumière</strong> : aube et crépuscule au plus haut, nuit ensuite ; le plein jour ne remonte que si l'eau est agitée.</li>
-    <li><strong>Eau</strong> : température de surface, pénalisée au-dessus de 19,5 °C.</li>
-  </ul>
+  <p>L'agitation vient du ressac de la houle ou du clapot d'un vent qui porte vers la zone ; trop de mer fait chuter la note. Le courant est la vitesse du courant de marée près de la zone. La lumière est au plus haut à l'aube et au crépuscule, plus basse la nuit, et le plein jour ne remonte que si l'eau est agitée. La température de l'eau en surface est pénalisée au-dessus de 19,5 °C.</p>
   <h3>Limites à garder en tête</h3>
   <ul>
     <li>Les poids des facteurs viennent d'une lecture d'articles et d'études, pas de prises réelles. La carte classe des conditions, elle ne prédit pas des poissons.</li>
@@ -244,7 +236,7 @@ var IGN_PLAN="https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.
 /* Plan IGN désaturé par le CSS : la mer reste bleutée, les routes et les couleurs vives ne concurrencent plus les zones */
 var bases={
   "Plan IGN atténué":L.tileLayer(IGN_PLAN,{maxZoom:19,className:"tuiles-grises",attribution:"&copy; IGN Géoplateforme"}),
-  "Plan IGN":L.tileLayer("https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&FORMAT=image/png&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}",{maxZoom:19,attribution:"&copy; IGN Géoplateforme"}),
+  "Plan IGN":L.tileLayer(IGN_PLAN,{maxZoom:19,attribution:"&copy; IGN Géoplateforme"}),
   "Photo aérienne":L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Esri, Maxar"}),
   "OpenStreetMap":L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap"})
 };
@@ -401,7 +393,7 @@ function drawCal(){
   cv.style.width=W+"px";cv.style.height=Ht+"px";cv.width=Math.round(W*dpr);cv.height=Math.round(Ht*dpr);
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,Ht);
   geo={left:left,top:top,cw:cw,ch:ch};
-  ctx.font="11.5px 'Public Sans',system-ui,sans-serif";ctx.textBaseline="middle";
+  ctx.font="11.5px Arial,Helvetica,sans-serif";ctx.textBaseline="middle";
   for(var d=0;d<NDAY;d++){
     var p=parts(d*24),wd=new Date(Date.UTC(p.y,p.m-1,p.d)).getUTCDay();
     /* une colonne fait moins de 12 px : le mois au premier jour, la date seulement le lundi, sinon les chiffres se chevauchent */

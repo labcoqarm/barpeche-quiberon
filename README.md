@@ -11,7 +11,7 @@ Projet personnel, 2026. L'atlas se recalcule chaque année pour la saison suivan
 ## Résultats en bref
 
 - 51 zones couvrent la bande de mer de 120 m (la portée d'un lancer) au pied de la côte rocheuse : 24 exposées, 24 intermédiaires, 3 abritées.
-- Sur l'ensemble de la saison, les zones de la côte ouest, tournées vers l'ouest et le sud-ouest, ont le meilleur indice moyen (autour de 70). La côte est, tournée vers la baie et abritée de la houle d'ouest, est la moins favorable (autour de 50).
+- Sur l'ensemble de la saison, les zones de la côte ouest, tournées vers l'ouest et le sud-ouest, ont le meilleur indice moyen (autour de 70). La côte est, tournée vers la baie et abritée de la houle d'ouest, est la moins favorable (autour de 55).
 - L'indice moyen cache l'essentiel : d'une heure à l'autre, la marée, la lumière et le vent font changer le classement. C'est pour ça que l'atlas est horaire.
 
 ## L'application
@@ -35,6 +35,8 @@ Les résultats sont déjà dans `data/processed/v2/` : pas besoin de relancer la
 | [Copernicus Marine](https://marine.copernicus.eu) : IBI vagues | Houle horaire au 1/36° |
 | Copernicus Marine : OSTIA | Température de l'eau |
 | Copernicus Marine : IBI physique | Niveau de la mer et courants sur 12 mois, pour l'analyse harmonique de la marée |
+
+Licences : API Géo sous Licence Ouverte 2.0 (Etalab) ; OpenStreetMap sous ODbL, © contributeurs OpenStreetMap ; ERA5 et produits Copernicus Marine sous les licences Copernicus, libres d'usage avec mention de la source.
 
 Les fichiers bruts (environ 100 Mo) ne sont pas dans le dépôt : la chaîne les télécharge.
 

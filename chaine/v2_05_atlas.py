@@ -56,10 +56,15 @@ def run(demo=False, gpkg=False):
     meta = dict(hours["meta"])
     meta.update(year=C.YEAR, demo=bool(demo), s_lo=int(np.percentile(S, 2)), s_hi=int(max(np.percentile(S, 98), np.percentile(S, 2) + 5)), p_hi=int(np.percentile(P, 98)), M2=tide["meta"]["M2"], S2=tide["meta"]["S2"], current_proxy=bool(tide["meta"]["current_proxy"]))
     payload = dict(
-        meta=meta, hours=hours["hours"], sun=hours["sun"],
+        meta=meta,
+        hours=hours["hours"],
+        sun=hours["sun"],
         tide=dict(eta=tide["hourly"]["eta"], rate=tide["hourly"]["rate"], coeff=tide["hourly"]["coeff"], h_from_pm=tide["hourly"]["h_from_pm"], events=tide["events"]),
         zones=dict(type="FeatureCollection", features=feats),
-        S=_b64(S), P=_b64(P), COMP=_b64(sc["COMP"]), HSL=_b64(sc["HSL"]),
+        S=_b64(S),
+        P=_b64(P),
+        COMP=_b64(sc["COMP"]),
+        HSL=_b64(sc["HSL"]),
         CUR=_b64(np.clip(np.round(np.nan_to_num(cur["speed"]) * 100), 0, 255)),
     )
     tpl = (Path(__file__).parent / "v2_atlas_template.html").read_text(encoding="utf-8")
@@ -67,7 +72,7 @@ def run(demo=False, gpkg=False):
     html = tpl.replace("__YEAR__", str(C.YEAR)).replace("__DATA__", data)
     out = C.ATLAS_DIR / ("atlas_demo.html" if demo else f"atlas_{C.YEAR}.html")
     out.write_text(html, encoding="utf-8")
-    print(f"  Page : {out}  ({out.stat().st_size/1e6:.1f} Mo, {Z} zones, {H} heures)")
+    print(f"  Page : {out} ({out.stat().st_size/1e6:.1f} Mo, {Z} zones, {H} heures)")
     if not demo:
         # copie publiée par GitHub Pages (dossier docs/)
         (C.ROOT / "docs").mkdir(exist_ok=True)
@@ -78,13 +83,16 @@ def run(demo=False, gpkg=False):
     long = pd.DataFrame({
         "zone_id": np.tile(np.arange(Z), H),
         "heure_locale": np.repeat(t, Z),
-        "indice": S.reshape(-1), "chances": P.reshape(-1),
-        "agitation": sc["COMP"][:, :, 0].reshape(-1), "courant": sc["COMP"][:, :, 1].reshape(-1),
-        "lumiere": sc["COMP"][:, :, 2].reshape(-1), "eau": sc["COMP"][:, :, 3].reshape(-1),
+        "indice": S.reshape(-1),
+        "chances": P.reshape(-1),
+        "agitation": sc["COMP"][:, :, 0].reshape(-1),
+        "courant": sc["COMP"][:, :, 1].reshape(-1),
+        "lumiere": sc["COMP"][:, :, 2].reshape(-1),
+        "eau": sc["COMP"][:, :, 3].reshape(-1),
     })
     if not demo:
         long.to_csv(C.V2 / f"scores_{C.YEAR}.csv", index=False)
-        print(f"  Table : {C.V2 / f'scores_{C.YEAR}.csv'}  ({len(long)} lignes ; jointure sur zones.geojson par id = zone_id)")
+        print(f"  Table : {C.V2 / f'scores_{C.YEAR}.csv'} ({len(long)} lignes ; jointure sur zones.geojson par id = zone_id)")
     if gpkg and not demo:
         g = zones[["id", "name", "facing", "exposure", "geometry"]].merge(long, left_on="id", right_on="zone_id")
         g["debut"] = pd.to_datetime(g["heure_locale"])
@@ -92,7 +100,7 @@ def run(demo=False, gpkg=False):
         g = gpd.GeoDataFrame(g.drop(columns=["zone_id"]), geometry="geometry", crs=zones.crs)
         gp = C.V2 / f"atlas_{C.YEAR}.gpkg"
         g.to_file(gp, layer="zones_heures", driver="GPKG")
-        print(f"  GeoPackage : {gp}  (QGIS : Propriétés > Temporel > champs debut et fin)")
+        print(f"  GeoPackage : {gp} (QGIS : Propriétés > Temporel > champs debut et fin)")
     return True
 
 

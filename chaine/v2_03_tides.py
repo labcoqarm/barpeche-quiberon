@@ -4,7 +4,7 @@ v2_03_tides.py : marée et courants de marée de la saison cible par analyse har
 Entrées : data/raw/ibi_phy/ibi_phy_ssh.nc (niveau de la mer IBI, 12 mois), data/raw/ibi_phy/ibi_phy_cur.nc (courants de surface IBI, 12 mois, facultatif), data/processed/v2/zones.geojson
 Sorties : data/processed/v2/tide.json (heures et hauteurs des PM/BM, série horaire), data/processed/v2/currents.npz (vitesse du courant par zone et par heure)
 
-Méthode : la série du modèle est décomposée en ondes de marée (M2, S2, N2, K1...) avec utide, corrections nodales comprises, puis recomposée aux dates de la saison cible. La marée est astronomique, donc prévisible ; la surcote météo ne l'est pas et n'est pas incluse. Hauteurs données par rapport au niveau moyen, pas au zéro des cartes.
+Méthode : la série du modèle est décomposée en ondes de marée (M2, S2, N2, K1 et les autres) avec utide, corrections nodales comprises, puis recomposée aux dates de la saison cible. La marée est astronomique, donc prévisible ; la surcote météo ne l'est pas et n'est pas incluse. Hauteurs données par rapport au niveau moyen, pas au zéro des cartes.
 """
 import json
 import sys
@@ -32,9 +32,7 @@ def _times(ds):
         if minutes == {30}:
             print("  Série horaire moyenne, horodatée au milieu de l'heure (correct).")
         else:
-            print("  ATTENTION : série horaire moyenne horodatée à l'heure ronde. Si les heures de")
-            print("  pleine mer affichées plus bas sont décalées d'environ 30 min par rapport au SHOM,")
-            print("  le produit est horodaté en début d'heure : me le signaler.")
+            print("  ATTENTION : série horaire moyenne horodatée à l'heure ronde. Si les heures de pleine mer affichées plus bas sont décalées d'environ 30 min par rapport au SHOM, le produit est horodaté en début d'heure.")
     return t, step_min
 
 
@@ -60,7 +58,7 @@ def tide_elevation(loc, utc):
     lons, lats = ds["longitude"].values, ds["latitude"].values
     j, i, dkm = nearest_wet(lons, lats, wet, *C.REF_POINT)
     h = zos[:, j, i].astype("float64")
-    print(f"  Série : {t[0]:%d/%m/%Y} -> {t[-1]:%d/%m/%Y}, pas de {step:.0f} min, {len(t)} valeurs")
+    print(f"  Série : du {t[0]:%d/%m/%Y} au {t[-1]:%d/%m/%Y}, pas de {step:.0f} min, {len(t)} valeurs")
     print(f"  Maille de référence : {lons[i]:.3f}°, {lats[j]:.3f}° (à {dkm:.1f} km du point visé)")
 
     coef = _solve(t, h - np.nanmean(h), lat=float(lats[j]))
@@ -103,14 +101,14 @@ def tide_elevation(loc, utc):
         "h_from_pm": ((hour_t - pm_t[near]) / 3600.0).round(2),
     })
 
-    ev_df["local"] = (pd.DatetimeIndex(ev_df["utc"]).tz_localize("UTC").tz_convert(C.TZ) .strftime("%Y-%m-%dT%H:%M"))
+    ev_df["local"] = (pd.DatetimeIndex(ev_df["utc"]).tz_localize("UTC").tz_convert(C.TZ).strftime("%Y-%m-%dT%H:%M"))
     in_win = (ev_df["utc"] >= utc[0] - pd.Timedelta(hours=8)) & (ev_df["utc"] <= utc[-1] + pd.Timedelta(hours=8))
     ev_out = ev_df[in_win]
 
     print("\n  Contrôle à faire une fois : comparer ces heures avec maree.info (Port Haliguen)")
     for _, r in ev_out.head(8).iterrows():
         c = f"coeff ~{r['coeff']:.0f}" if r["kind"] == "PM" and r["coeff"] is not None else ""
-        print(f"    {r['local'].replace('T', ' ')}  {r['kind']}  {r['h']:+.2f} m  {c}")
+        print(f"    {r['local'].replace('T', ' ')}, {r['kind']}, {r['h']:+.2f} m {c}")
 
     meta = dict(ref_lon=float(lons[i]), ref_lat=float(lats[j]), M2=m2, S2=s2, constituents={k: dict(A=round(amp[k], 4), g=round(pha[k], 2)) for k in amp}, resid_std_cm=float(np.nanstd(resid) * 100), series_start=str(t[0]), series_end=str(t[-1]), step_min=step)
     return hourly, ev_out, meta, float(np.nanpercentile(np.abs(rate), 95))
@@ -169,7 +167,7 @@ def run():
     out = dict(meta=meta, hourly={k: [None if (isinstance(x, float) and np.isnan(x)) else x for x in hourly[k].tolist()] for k in hourly.columns}, events=[dict(local=r["local"], kind=r["kind"], h=round(r["h"], 2), coeff=None if r["coeff"] is None or pd.isna(r["coeff"]) else round(r["coeff"])) for _, r in events.iterrows()])
     (C.V2 / "tide.json").write_text(json.dumps(out), encoding="utf-8")
     print(f"\n  Marnage de la fenêtre : {hourly['eta'].min():+.2f} m à {hourly['eta'].max():+.2f} m ; coefficients estimés {hourly['coeff'].min():.0f} à {hourly['coeff'].max():.0f}")
-    print(f"  -> {C.V2 / 'tide.json'}")
+    print(f"  Écrit : {C.V2 / 'tide.json'}")
     return True
 
 

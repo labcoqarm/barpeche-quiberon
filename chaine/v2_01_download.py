@@ -24,7 +24,7 @@ from v2_lib import open_nc
 
 
 def couvre(path, start, end):
-    """Le fichier existe-t-il et couvre-t-il start -> end, à un jour près ?"""
+    """Le fichier existe-t-il et couvre-t-il la période de start à end, à un jour près ?"""
     path = Path(path)
     if not path.exists() or path.stat().st_size < 2000:
         return False
@@ -55,8 +55,10 @@ def obtenir(label, out, essais, start, end):
                 print(f"  {label} : {out.stat().st_size / 1024:.0f} ko en {time.time() - t0:.0f} s ({nom})")
                 return "neuf"
             raison = f"{nom} ne couvre pas toute la période"
+            print(f"  {label} : échec avec {nom} ({raison})")
         except Exception as exc: # année hors couverture, variable absente, réseau
             raison = _message(exc)
+            print(f"  {label} : échec avec {nom} ({raison})")
     if tmp.exists():
         tmp.unlink()
     if not out.exists():
@@ -71,9 +73,12 @@ def _subset(dataset_id, variables, bbox, start, end, out_path):
     copernicusmarine.subset(
         dataset_id=dataset_id,
         variables=variables,
-        minimum_longitude=bbox["xmin"], maximum_longitude=bbox["xmax"],
-        minimum_latitude=bbox["ymin"], maximum_latitude=bbox["ymax"],
-        start_datetime=start, end_datetime=end,
+        minimum_longitude=bbox["xmin"],
+        maximum_longitude=bbox["xmax"],
+        minimum_latitude=bbox["ymin"],
+        maximum_latitude=bbox["ymax"],
+        start_datetime=start,
+        end_datetime=end,
         output_directory=str(out_path.parent),
         output_filename=out_path.name,
         overwrite=True,
@@ -88,7 +93,8 @@ def _era5(year, start, end, out):
     cdsapi.Client(quiet=True, progress=False).retrieve("reanalysis-era5-single-levels", {
         "product_type": ["reanalysis"],
         "variable": ["10m_u_component_of_wind", "10m_v_component_of_wind"],
-        "year": [str(year)], "month": mois,
+        "year": [str(year)],
+        "month": mois,
         "day": [f"{d:02d}" for d in range(1, 32)],
         "time": [f"{h:02d}:00" for h in range(24)],
         "area": [C.BBOX["ymax"], C.BBOX["xmin"], C.BBOX["ymin"], C.BBOX["xmax"]],

@@ -21,7 +21,7 @@ import v2_config as C
 from v2_lib import cube, nearest_wet, open_nc, ramp, sector16, series_mean, solar_elevation, window_local
 
 
-# ── Lecture de l'historique ─────────────────────────────────────────────────
+# Lecture de l'historique
 
 def load_wind(year):
     p = C.ERA5_DIR / f"era5_{year}_wind.nc"
@@ -86,7 +86,7 @@ def load_wave(year, grid):
     return t, hs, dr, tp
 
 
-# ── Facteurs ────────────────────────────────────────────────────────────────
+# Facteurs
 
 def light_factor(elev):
     L = C.LIGHT
@@ -125,7 +125,7 @@ def sun_events(loc):
     return out
 
 
-# ── Calcul ──────────────────────────────────────────────────────────────────
+# Calcul
 
 JOURS = ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."]
 
@@ -151,6 +151,7 @@ def run():
 
     # Tirages : pour chaque année et chaque décalage de -P à +P jours
     cols_u, cols_v, cols_t, cols_hs, cols_dr, cols_tp, years_ok = [], [], [], [], [], [], []
+    sans_sst = set()
     for y in C.HIST_YEARS:
         wind, sst, wave = load_wind(y), load_sst(y), load_wave(y, grid)
         if wind is None or wave is None:
@@ -172,8 +173,11 @@ def run():
                 it = sst.index.get_indexer(cand.normalize(), method="nearest")
                 tt = np.where(ok, sst.values[it], np.nan)
             else:
-                tt = np.where(ok, 18.0, np.nan)
-            cols_u.append(u); cols_v.append(v); cols_t.append(tt)
+                tt = np.where(ok, 18.0, np.nan) # pas de température de l'eau cette année : valeur moyenne d'été, signalée plus bas
+                sans_sst.add(y)
+            cols_u.append(u)
+            cols_v.append(v)
+            cols_t.append(tt)
             cols_hs.append(np.where(ok[:, None], hs[ih], np.nan))
             cols_dr.append(np.where(ok[:, None], dr[ih], np.nan))
             cols_tp.append(np.where(ok[:, None], tp[ih], np.nan) if tp is not None else np.full((H, n_cell), np.nan))
@@ -188,6 +192,8 @@ def run():
     valid = np.isfinite(U) & np.isfinite(HS).all(axis=2)
     K = U.shape[1]
     n_valid = valid.sum(1)
+    if sans_sst:
+        print(f"  ATTENTION : pas de température de l'eau pour {sorted(sans_sst)}, 18 °C utilisés à la place")
     print(f"  Années utilisées : {years_ok[0]}-{years_ok[-1]} ({len(years_ok)} ans), {K} tirages possibles par heure")
     print(f"  Tirages valides par heure : min {n_valid.min()}, médiane {int(np.median(n_valid))}, max {n_valid.max()}")
     if n_valid.min() < 20:
@@ -268,11 +274,10 @@ def run():
     best = np.unravel_index(np.argsort(S, axis=None)[::-1][:5], S.shape)
     print("  Cinq meilleures zones-heures :")
     for h, z in zip(*best):
-        print(f"    {JOURS[loc[h].dayofweek]} {loc[h]:%d/%m %Hh}  {zones['name'][z]:9s} face {zones['facing'][z]:10s} indice {S[h, z]*100:.0f}, chances {P[h, z]*100:.0f} %")
+        print(f"    {JOURS[loc[h].dayofweek]} {loc[h]:%d/%m %Hh}, {zones['name'][z]} face {zones['facing'][z]}, indice {S[h, z]*100:.0f}, chances {P[h, z]*100:.0f} %")
     by_hour = pd.Series(S.max(1) * 100).groupby(loc.hour).mean()
-    print("  Indice moyen de la meilleure zone selon l'heure : "
-          + ", ".join(f"{h:02d}h {v:.0f}" for h, v in by_hour.items() if h % 3 == 0))
-    print(f"  -> {C.V2 / 'scores.npz'}")
+    print("  Indice moyen de la meilleure zone selon l'heure : " + ", ".join(f"{h:02d}h {v:.0f}" for h, v in by_hour.items() if h % 3 == 0))
+    print(f"  Écrit : {C.V2 / 'scores.npz'}")
     return True
 
 

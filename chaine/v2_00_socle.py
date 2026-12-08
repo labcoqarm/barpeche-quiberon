@@ -42,8 +42,7 @@ def lire_json(url, data=None, essais=3):
 
 def commune():
     nom, dep = C.COMMUNE
-    url = ("https://geo.api.gouv.fr/communes?" + urllib.parse.urlencode(
-        dict(nom=nom, codeDepartement=dep, fields="nom,code", format="geojson", geometry="contour")))
+    url = "https://geo.api.gouv.fr/communes?" + urllib.parse.urlencode(dict(nom=nom, codeDepartement=dep, fields="nom,code", format="geojson", geometry="contour"))
     feats = [f for f in lire_json(url)["features"] if f["properties"]["nom"] == nom]
     if not feats:
         raise RuntimeError(f"commune {nom} introuvable")
@@ -144,11 +143,10 @@ def run():
         return False
 
     parts = [p for p in getattr(zone, "geoms", [zone]) if p.geom_type == "Polygon" and p.area >= C.MIN_AREA_M2]
-    gpd.GeoDataFrame({"category": ["coastline"] * len(cote)}, geometry=cote, crs=C.CRS_METRIC) \
-        .to_crs(C.CRS_WGS84).to_file(C.COAST_SRC, driver="GeoJSON")
+    gpd.GeoDataFrame({"category": ["coastline"] * len(cote)}, geometry=cote, crs=C.CRS_METRIC).to_crs(C.CRS_WGS84).to_file(C.COAST_SRC, driver="GeoJSON")
     gpd.GeoDataFrame(geometry=parts, crs=C.CRS_METRIC).to_crs(C.CRS_WGS84).to_file(C.ZONES_SRC, driver="GeoJSON")
     print(f"  Bande de {C.BANDE_M} m au pied de la côte rocheuse : {len(parts)} morceaux, {sum(p.area for p in parts) / 1e6:.2f} km²")
-    print(f"  -> {C.ZONES_SRC}")
+    print(f"  Écrit : {C.ZONES_SRC}")
     return True
 
 

@@ -36,7 +36,7 @@ def cube(ds, name):
 
 
 def series_mean(da):
-    """Moyenne spatiale d'un champ (time, lat, lon) -> pd.Series indexée par le temps UTC."""
+    """Moyenne spatiale d'un champ (time, lat, lon), en pd.Series indexée par le temps UTC."""
     dims = [d for d in da.dims if d != "time"]
     vals = da.mean(dim=dims, skipna=True).values if dims else da.values
     return pd.Series(np.asarray(vals, dtype="float64"), index=pd.DatetimeIndex(da["time"].values).round("s"))

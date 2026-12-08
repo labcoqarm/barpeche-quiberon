@@ -112,7 +112,7 @@ def run():
         return False
     depart = gpd.read_file(C.ZONES_SRC)
     zones = clean_zones(depart)
-    print(f"  Zones de départ : {len(depart)} polygones -> zones : {len(zones)}")
+    print(f"  Zones de départ : {len(depart)} polygones, {len(zones)} zones après nettoyage et découpage")
     if len(zones) == 0:
         print("  ERREUR : aucune zone après nettoyage")
         return False
@@ -154,8 +154,8 @@ def run():
     for e in ("exposée", "intermédiaire", "abritée"):
         sel = zw[zw["exposure"] == e]
         faces = ", ".join(f"{k} ({v})" for k, v in sel["facing"].value_counts().items())
-        print(f"  {e:14s} : {len(sel):3d} zones   {faces}")
-    print(f"  -> {C.V2 / 'zones.geojson'}")
+        print(f"  {e} : {len(sel)} zones, {faces}")
+    print(f"  Écrit : {C.V2 / 'zones.geojson'}")
     return True
 
 

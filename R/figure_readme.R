@@ -1,6 +1,7 @@
 # Carte de l'indice moyen de la saison par zone pour le README (figures/indice_moyen.png). Lancer depuis la racine du projet.
 
 library(ggplot2)
+update_geom_defaults("text", list(family = "Arial"))
 source("R/donnees.R")
 
 # Flèche du nord fine et échelle en simple trait, en gris (carte en longitude/latitude)
@@ -34,10 +35,10 @@ bornes <- c(-Inf, 55, 60, 65, 70, Inf)
 zones$classe <- cut(zones$indice, bornes, labels = c("moins de 55", "55 à 60", "60 à 65", "65 à 70", "70 ou plus"))
 couleurs <- c("#e3f1d8", "#9fd3b8", "#4fa8b8", "#2f6f9f", "#3b2a6e")
 
-# Titre qui donne le résultat : écart entre les zones exposées à l'ouest (côte sauvage) et les autres
+# Titre qui donne le résultat : écart entre les zones tournées vers l'ouest (côte sauvage) et toutes les autres
 ouest <- zones$facing %in% c("ouest", "sud-ouest", "nord-ouest")
 ecart <- round(mean(zones$indice[ouest]) - mean(zones$indice[!ouest]))
-titre <- sprintf("La côte sauvage, tournée vers l'ouest, devance la baie de %d points en moyenne", ecart)
+titre <- sprintf("La côte sauvage devance le reste de la presqu'île de %d points en moyenne", ecart)
 meilleure <- zones[which.max(zones$indice), ]
 
 ggplot() +
@@ -52,9 +53,9 @@ ggplot() +
   labs(
     title = titre,
     subtitle = sprintf("Pêche au bar à Quiberon : indice moyen de chaque zone, toutes heures du 21 juin au 21 septembre %s.\nMeilleure zone : %s, face %s (%d).", A$meta$year, meilleure$name, meilleure$facing, round(meilleure$indice)),
-    caption = "Météo rejouée de 2000 à la dernière saison terminée (ERA5, Copernicus Marine). Côte : OpenStreetMap."
+    caption = "Météo rejouée de 2000 à la dernière saison terminée (ERA5, Copernicus Marine). Côte : © les contributeurs d'OpenStreetMap (ODbL)."
   ) +
-  theme_void(base_family = "sans") +
+  theme_void(base_family = "Arial") +
   theme(
     plot.title = element_text(face = "bold", size = 12.5, margin = margin(b = 4)),
     plot.subtitle = element_text(colour = "grey35", size = 9.5, margin = margin(b = 8)),
